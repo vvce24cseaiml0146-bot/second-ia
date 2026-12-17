@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     tools {
-        jdk 'JDK21'
+        jdk 'JDK25'
         maven 'Maven3'
     }
 
@@ -47,15 +47,13 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                script {
-                    withCredentials([usernamePassword(
-                        credentialsId: 'dockerhub-credentials',
-                        usernameVariable: 'DOCKERHUB_USER',
-                        passwordVariable: 'DOCKERHUB_PASSWORD'
-                    )]) {
-                        bat 'mvn package -DskipTests'
-                        bat 'docker build -t %DOCKERHUB_USER%/second-ia:latest .'
-                    }
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKERHUB_USER',
+                    passwordVariable: 'DOCKERHUB_PASSWORD'
+                )]) {
+                    bat 'mvn package -DskipTests'
+                    bat 'docker build -t %DOCKERHUB_USER%/second-ia:latest .'
                 }
             }
         }
